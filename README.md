@@ -27,7 +27,7 @@ api/lib/agreementManager.ts  Bulk Upload APIクライアント
 2. **Apps and Keys** → **Add App / Integration Key**
 3. アプリ名を入力し作成。表示される **Integration Key（Client ID）** を控える
 4. **Authentication** セクションで **RSA Keypairs** → **Generate RSA** をクリックし、表示された秘密鍵（PEM形式）を保存（再表示不可なので必ずこの時点で保存）
-5. **Redirect URIs** に `https://localhost` などを1つ追加（JWT Grantの同意フローで使うダミーURI。実際のリダイレクトは発生しない）
+5. **Redirect URIs** にこのアプリのURL（例：`https://<本番ドメイン>/`）を追加。同意後にアプリへ戻ってくるためのURIで、`/api/docusign/consent-url` は既定でアクセス元のURLを使う（`DOCUSIGN_REDIRECT_URI` で上書き可）
 6. ユーザー管理画面で、トークンの発行対象とする実行用ユーザー（impersonateするユーザー）の **User ID（GUID）** を確認
 7. アカウントの **Account ID（GUID）** も控える（API Account ID。アカウント番号ではない）
 

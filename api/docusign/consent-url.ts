@@ -10,8 +10,14 @@ import { getDocusignConfig } from "../lib/env.js"
  */
 export default function handler(req: VercelRequest, res: VercelResponse) {
   const config = getDocusignConfig()
+  // The redirect URI must exactly match one registered on the Integration
+  // Key (Apps and Keys → Redirect URIs). Default: this app's own top page,
+  // so after clicking Allow the user lands back in the app.
+  const host = req.headers["x-forwarded-host"] || req.headers.host
   const redirectUri =
-    (req.query.redirectUri as string) || "https://localhost"
+    (req.query.redirectUri as string) ||
+    process.env.DOCUSIGN_REDIRECT_URI ||
+    `https://${host}/`
 
   const url = new URL("/oauth/auth", config.authServer)
   url.searchParams.set("response_type", "code")
@@ -19,5 +25,5 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   url.searchParams.set("client_id", config.integrationKey)
   url.searchParams.set("redirect_uri", redirectUri)
 
-  res.status(200).json({ consentUrl: url.toString() })
+  res.status(200).json({ consentUrl: url.toString(), redirectUri })
 }

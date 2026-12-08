@@ -47,8 +47,12 @@ function ConsentHelp({ onOpen }: { onOpen: () => void }) {
     <div className="col-start-2 mt-2 space-y-2 text-xs text-foreground">
       <p>
         DocuSignの「許可」がまだです。下のボタンで同意画面を開き、DocuSign
-        にログインして「許可（Allow）」を押してください。そのあと
-        「localhost に接続できません」と表示されれば完了です。この画面に戻って、もう一度取得してください。
+        にログインして「許可（Allow）」を押してください。許可するとこのアプリに戻ってくるので、もう一度取得してください。
+      </p>
+      <p className="text-muted-foreground">
+        「redirect URI is not registered」と出る場合は、DocuSignの Apps and Keys →
+        このIntegration Key → Redirect URIs に次のURLを追加してください：
+        <code className="ml-1 font-mono text-foreground">{`${window.location.origin}/`}</code>
       </p>
       <Button size="sm" onClick={onOpen}>
         同意画面を開く
