@@ -47,6 +47,7 @@ JWT Grantでは、初回に一度だけ**個別ユーザー同意（individual c
 | `adm_store_unified_repo_read` | アップロード後のAgreementレコードの読み出し・検索のため、ほぼセットで付与 |
 | `public_dms_document_read` | Agreementの `download_url` からPDF本体をダウンロードする場合に必要（このアプリでは未使用だが二度目の同意を避けるため事前付与） |
 | `search_read` | Agreement一覧取得時に `$search` でテキスト検索する場合に必要（同上） |
+| `tickets_read` | Agreement Desk API（EA）のリクエスト／ステータス／タイプ／フィールド／文書の参照に必須（`search_read`・`public_dms_document_read` と併用） |
 
 同意URLの形式（`account-d.docusign.com` はサンドボックス、本番は `account.docusign.com`）：
 ```

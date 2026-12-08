@@ -32,9 +32,10 @@ export function getDocusignConfig() {
     // scopes Agreement Manager scopes are layered on top of. Includes
     // public_dms_document_read/search_read for downstream download/search,
     // which this app doesn't currently call but are safe to request now to
-    // avoid a second consent round trip later.
+    // avoid a second consent round trip later. tickets_read (+ search_read,
+    // public_dms_document_read) is required by the Agreement Desk API.
     scopes:
       process.env.DOCUSIGN_SCOPES ||
-      "signature impersonation document_uploader_read document_uploader_write adm_store_unified_repo_read adm_store_unified_repo_write public_dms_document_read search_read",
+      "signature impersonation document_uploader_read document_uploader_write adm_store_unified_repo_read adm_store_unified_repo_write public_dms_document_read search_read tickets_read",
   }
 }
