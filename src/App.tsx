@@ -51,8 +51,9 @@ function ConsentHelp({ onOpen }: { onOpen: () => void }) {
       </p>
       <p className="text-muted-foreground">
         「redirect URI is not registered」と出る場合は、DocuSignの Apps and Keys →
-        このIntegration Key → Redirect URIs に次のURLを追加してください：
-        <code className="ml-1 font-mono text-foreground">{`${window.location.origin}/`}</code>
+        このIntegration Key → Redirect URIs に、/api/docusign/consent-url を開いて表示される
+        <code className="mx-1 font-mono text-foreground">redirectUri</code>
+        の値をそのまま追加してください。
       </p>
       <Button size="sm" onClick={onOpen}>
         同意画面を開く

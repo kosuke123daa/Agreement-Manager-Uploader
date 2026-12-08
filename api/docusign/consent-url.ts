@@ -12,8 +12,13 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   const config = getDocusignConfig()
   // The redirect URI must exactly match one registered on the Integration
   // Key (Apps and Keys → Redirect URIs). Default: this app's own top page,
-  // so after clicking Allow the user lands back in the app.
-  const host = req.headers["x-forwarded-host"] || req.headers.host
+  // so after clicking Allow the user lands back in the app. Prefer the
+  // project's stable production domain (Vercel system env var) over the
+  // request host, which may be a per-deployment URL that changes every deploy.
+  const host =
+    process.env.VERCEL_PROJECT_PRODUCTION_URL ||
+    req.headers["x-forwarded-host"] ||
+    req.headers.host
   const redirectUri =
     (req.query.redirectUri as string) ||
     process.env.DOCUSIGN_REDIRECT_URI ||
