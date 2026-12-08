@@ -42,6 +42,21 @@ interface AgreementListItem {
   }
 }
 
+function ConsentHelp({ onOpen }: { onOpen: () => void }) {
+  return (
+    <div className="col-start-2 mt-2 space-y-2 text-xs text-foreground">
+      <p>
+        DocuSignの「許可」がまだです。下のボタンで同意画面を開き、DocuSign
+        にログインして「許可（Allow）」を押してください。そのあと
+        「localhost に接続できません」と表示されれば完了です。この画面に戻って、もう一度取得してください。
+      </p>
+      <Button size="sm" onClick={onOpen}>
+        同意画面を開く
+      </Button>
+    </div>
+  )
+}
+
 function App() {
   const [file, setFile] = useState<File | null>(null)
   const [state, setState] = useState<UploadState>("idle")
@@ -149,6 +164,23 @@ function App() {
       setAgreements(null)
     } finally {
       setAgreementsLoading(false)
+    }
+  }
+
+  const openConsentPage = async () => {
+    // Open the tab synchronously so the browser doesn't block it as a popup.
+    const tab = window.open("", "_blank")
+    try {
+      const response = await fetch("/api/docusign/consent-url")
+      const data = await response.json()
+      if (!response.ok || !data.consentUrl) {
+        throw new Error(data.error || "同意URLの取得に失敗しました。")
+      }
+      if (tab) tab.location.href = data.consentUrl
+      else window.location.href = data.consentUrl
+    } catch (error) {
+      tab?.close()
+      alert(error instanceof Error ? error.message : String(error))
     }
   }
 
@@ -332,7 +364,10 @@ function App() {
             <Alert variant="destructive">
               <XCircle />
               <AlertTitle>エラー</AlertTitle>
-              <AlertDescription>{agreementsError}</AlertDescription>
+              <AlertDescription className="break-all">{agreementsError}</AlertDescription>
+              {agreementsError.includes("consent_required") && (
+                <ConsentHelp onOpen={openConsentPage} />
+              )}
             </Alert>
           )}
 
@@ -444,6 +479,9 @@ function App() {
               <XCircle />
               <AlertTitle>エラー</AlertTitle>
               <AlertDescription className="break-all">{deskError}</AlertDescription>
+              {deskError.includes("consent_required") && (
+                <ConsentHelp onOpen={openConsentPage} />
+              )}
             </Alert>
           )}
 
