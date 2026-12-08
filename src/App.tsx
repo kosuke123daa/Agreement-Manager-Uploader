@@ -11,9 +11,23 @@ import {
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { FileText, Loader2, UploadCloud, CheckCircle2, XCircle, ListChecks } from "lucide-react"
+import { FileText, Loader2, UploadCloud, CheckCircle2, XCircle, ListChecks, Inbox } from "lucide-react"
 
 type UploadState = "idle" | "uploading" | "success" | "error"
+
+// Agreement Desk API: RequestSummary (GET /v1/accounts/{accountId}/requests)
+interface DeskRequestSummary {
+  id?: string
+  title?: string
+  friendly_id?: string | null
+  status?: { id?: string; name?: string; state?: string }
+  request_type_name?: string | null
+  due_date?: string | null
+  document_count?: number
+  approval_count?: number
+  last_activity_at?: string | null
+  metadata?: { created_at?: string | null }
+}
 
 interface AgreementListItem {
   id: string
@@ -45,6 +59,11 @@ function App() {
   const [agreementsError, setAgreementsError] = useState<string | null>(null)
 
   const [inspectingId, setInspectingId] = useState<string | null>(null)
+
+  const [deskAccountId, setDeskAccountId] = useState("")
+  const [deskRequests, setDeskRequests] = useState<DeskRequestSummary[] | null>(null)
+  const [deskLoading, setDeskLoading] = useState(false)
+  const [deskError, setDeskError] = useState<string | null>(null)
   const [inspectResult, setInspectResult] = useState<string | null>(null)
   const [inspectError, setInspectError] = useState<string | null>(null)
 
@@ -130,6 +149,26 @@ function App() {
       setAgreements(null)
     } finally {
       setAgreementsLoading(false)
+    }
+  }
+
+  const handleFetchDeskRequests = async () => {
+    setDeskLoading(true)
+    setDeskError(null)
+    try {
+      const params = new URLSearchParams({ resource: "requests" })
+      if (deskAccountId.trim()) params.set("accountId", deskAccountId.trim())
+      const response = await fetch(`/api/docusign/agreement-desk?${params}`)
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.detail || data.error || "リクエスト一覧の取得に失敗しました。")
+      }
+      setDeskRequests(data.data?.requests ?? [])
+    } catch (error) {
+      setDeskError(error instanceof Error ? error.message : String(error))
+      setDeskRequests(null)
+    } finally {
+      setDeskLoading(false)
     }
   }
 
@@ -374,6 +413,101 @@ function App() {
             ) : (
               <>
                 <ListChecks /> 最新10件を取得
+              </>
+            )}
+          </Button>
+        </CardFooter>
+      </Card>
+      <Card className="w-full max-w-lg">
+        <CardHeader>
+          <CardTitle>Agreement Desk リクエスト一覧</CardTitle>
+          <CardDescription>
+            Agreement Desk API（EA）の GET /requests でリクエスト一覧を取得します。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-1">
+            <label htmlFor="desk-account-id" className="text-sm font-medium">
+              API Account ID（GUID・空欄なら DOCUSIGN_ACCOUNT_ID）
+            </label>
+            <input
+              id="desk-account-id"
+              value={deskAccountId}
+              onChange={(e) => setDeskAccountId(e.target.value)}
+              placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+              className="w-full rounded-md border px-3 py-2 text-sm font-mono"
+            />
+          </div>
+
+          {deskError && (
+            <Alert variant="destructive">
+              <XCircle />
+              <AlertTitle>エラー</AlertTitle>
+              <AlertDescription className="break-all">{deskError}</AlertDescription>
+            </Alert>
+          )}
+
+          {deskRequests && deskRequests.length === 0 && !deskError && (
+            <p className="text-sm text-muted-foreground">
+              リクエストが見つかりませんでした。
+            </p>
+          )}
+
+          {deskRequests && deskRequests.length > 0 && (
+            <ul className="space-y-2">
+              {deskRequests.map((request, i) => (
+                <li key={request.id ?? i} className="rounded-md border p-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium truncate">
+                        {request.friendly_id && (
+                          <span className="mr-1 text-muted-foreground">
+                            {request.friendly_id}
+                          </span>
+                        )}
+                        {request.title || request.id}
+                      </p>
+                      {request.request_type_name && (
+                        <p className="text-xs text-muted-foreground">
+                          種別: {request.request_type_name}
+                        </p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        作成: {request.metadata?.created_at ?? "不明"}
+                        {request.due_date && ` ／ 期日: ${request.due_date}`}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        文書 {request.document_count ?? 0} 件 ／ 承認 {request.approval_count ?? 0} 件
+                      </p>
+                      <p className="text-xs text-muted-foreground font-mono truncate">
+                        {request.id}
+                      </p>
+                    </div>
+                    {request.status?.name && (
+                      <Badge variant="secondary" className="shrink-0">
+                        {request.status.name}
+                      </Badge>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+        <CardFooter>
+          <Button
+            onClick={handleFetchDeskRequests}
+            disabled={deskLoading}
+            variant="outline"
+            className="w-full"
+          >
+            {deskLoading ? (
+              <>
+                <Loader2 className="animate-spin" /> 取得中…
+              </>
+            ) : (
+              <>
+                <Inbox /> リクエスト一覧を取得
               </>
             )}
           </Button>
